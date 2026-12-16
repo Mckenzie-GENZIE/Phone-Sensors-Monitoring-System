@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05070c">
-<title>Sensor Lab PRO</title>
+<title>KENZII Phone Sensors Monitoring System</title>
 <style>
 :root{--h:42;--ac:hsl(var(--h),100%,60%);--acd:hsl(var(--h),55%,16%);--line:#1f2740;--dim:#8892aa;--x:#ff5c6c;--y:#4ade80;--z:#4aa8ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,13 +18,15 @@ button:disabled{opacity:.6}
 .top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:rgba(7,9,15,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top h1{flex:1;margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:40px;height:40px;padding:0;font-size:19px;background:#1a2133;color:#e8ecf6}
+.logo{font-weight:900;letter-spacing:2px;font-size:13px;color:var(--ac);padding:6px 9px;border:1.5px solid var(--ac);border-radius:9px}
 main{padding:calc(64px + env(safe-area-inset-top)) 10px 40px;max-width:900px;margin:auto}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s;z-index:40}
 #scrim.on{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:84vw;z-index:50;background:#0a0e18;border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 10px 30px}
 #drawer.on{transform:none}
-.brand{font-weight:800;font-size:19px;padding:6px 10px}
-.brand small{display:block;font-size:11px;color:var(--dim);font-weight:500}
+.brand{font-weight:900;font-size:24px;letter-spacing:3px;padding:6px 10px;color:var(--ac)}
+.brand small{display:block;font-size:11px;color:var(--dim);font-weight:500;letter-spacing:0;line-height:1.4;margin-top:2px}
+.brand em{display:block;font-size:10px;color:#6b7690;font-style:normal;font-weight:500;letter-spacing:0;line-height:1.4;margin-top:6px}
 .grp{font-size:10px;letter-spacing:1.3px;color:var(--dim);margin:14px 10px 4px;text-transform:uppercase}
 .nav{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;color:#e8ecf6;padding:10px;border-radius:12px;font-weight:600;font-size:14px}
 .nav.on{background:var(--acd);color:var(--ac)}
@@ -76,6 +78,13 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 .lg.light b{color:var(--ac)}
 .lg.sys b{color:#4aa8ff}
 #logList{max-height:420px;overflow-y:auto;-webkit-user-select:text;user-select:text}
+.foot{text-align:center;font-size:11px;color:var(--dim);margin:26px 10px 0;line-height:1.6}
+.foot b{color:#c4cadb}
+.about{text-align:center;padding:6px 0}
+.about .k{font-weight:900;font-size:28px;letter-spacing:4px;color:var(--ac)}
+.about .t{font-size:13px;margin-top:4px;color:#c4cadb}
+.about .p{font-size:12px;margin-top:12px;color:var(--dim);line-height:1.6}
+.about .p b{color:#e8ecf6}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#202842;border:1px solid #38426a;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -83,7 +92,8 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 <body>
 <header class="top">
  <button class="ib" id="menu">☰</button>
- <h1 id="title">Overview</h1>
+ <h1 id="title">KENZII</h1>
+ <span class="logo">KENZII</span>
  <button id="start">Start</button>
 </header>
 <div id="scrim"></div>
@@ -93,8 +103,9 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 
 <section class="page on" id="p-ov">
  <div class="card" style="margin-bottom:10px">
-  <h2>🛰️ Sensor Lab PRO</h2>
+  <h2>🛰️ KENZII Phone Sensors Monitoring System</h2>
   <p class="note" id="hint">Tap <b>Start</b>, allow permissions, then open any sensor from ☰. Tap a tile to open it.</p>
+  <p class="note" style="margin:0">Built by <b>Mckenzie Genzie</b>, 2nd Yr Electrical Engineering student, Papua New Guinea University of Technology, 2026.</p>
  </div>
  <div class="tiles" id="tiles"></div>
 </section>
@@ -199,6 +210,14 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 </div></section>
 
 <section class="page" id="p-dev"><div class="grid">
+ <div class="card">
+  <h2>🎓 About</h2>
+  <div class="about">
+   <div class="k">KENZII</div>
+   <div class="t">Phone Sensors Monitoring System</div>
+   <div class="p">Built by <b>Mckenzie Genzie</b><br>2nd Yr Electrical Engineering student<br><b>Papua New Guinea University of Technology</b><br>2026</div>
+  </div>
+ </div>
  <div class="card"><h2>ℹ️ Device</h2><div class="kv" id="devKV"></div></div>
  <div class="card"><h2>API support</h2><div class="kv" id="supKV"></div><p class="note" style="margin-top:8px">Barometer, temperature, humidity, proximity: not exposed to browsers.</p></div>
  <div class="card"><h2>Haptics</h2><div class="row"><button class="s" data-v="40">Short</button><button class="s" data-v="200">Long</button><button class="s" data-v="pat">Pattern</button></div></div>
@@ -227,6 +246,8 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
   <div class="row"><button id="recBtn">Start</button><button class="s" id="recDl">Download</button><button class="s" id="recCp">Copy</button></div>
  </div>
 </div></section>
+
+<div class="foot"><b>KENZII Phone Sensors Monitoring System</b><br>Built by Mckenzie Genzie · 2nd Yr Electrical Engineering<br>Papua New Guinea University of Technology · 2026</div>
 </main>
 
 <script>
@@ -360,7 +381,7 @@ const EXTRA = {
  vib:'<div class="card"><h2>Intensity</h2><div class="big" id="vibLv">Still</div><p class="note">Still &lt; 0.05 · Light &lt; 0.3 · Moderate &lt; 1 · Strong &lt; 3 · Violent</p></div>',
  lux:'<div class="card"><h2>📷 Camera estimate</h2><p class="note">Front camera brightness as approximate lux. Nothing is stored.</p><div class="row"><button id="camLux">Start camera estimate</button></div></div>'
 };
-$('main').insertAdjacentHTML('beforeend', DEFS.map(d => {
+$('main').querySelector('.foot').insertAdjacentHTML('beforebegin', DEFS.map(d => {
  const id = d.id;
  return `<section class="page" id="p-${id}"><div class="grid"><div class="card"><h2>${d.ic} ${d.t} <span class="tag" id="st-${id}">idle</span></h2><p class="note">${d.note}</p><canvas id="g-${id}"></canvas>
  <div class="legend">${d.ch.map((c, i) => `<span style="color:${COLS[i]}">${c} <b id="v-${id}-${i}">0</b></span>`).join('')}<span class="dim">${d.u}</span></div>
@@ -392,15 +413,15 @@ function feed(id, v){
 
 /* ================= nav + tiles ================= */
 const PAGES = [
- ['ov','Overview','🏠','Dashboard'],['bulb','Motion Light','💡','Playground'],
+ ['ov','KENZII Overview','🏠','Dashboard'],['bulb','Motion Light','💡','Playground'],
  ['acc','Accelerometer','⚡','Motion'],['grav','Gravity & Level','🌍','Motion'],['gyr','Gyroscope','🌀','Motion'],
  ['ori','Orientation','📐','Motion'],['vib','Vibration','📳','Motion'],['ph','3D Phone','📱','Motion'],
  ['mag','Magnetometer','🧲','Environment'],['cmp','Compass','🧭','Environment'],['lux','Light sensor','☀️','Environment'],['mic','Microphone','🎤','Environment'],
  ['gps','GPS','📍','Location'],['act','Steps & Activity','👟','Activity'],
- ['sys','Battery & Network','🔋','System'],['dev','Device & Support','ℹ️','System'],['log','Event Log','📜','System'],['set','Settings & Log','⚙️','System']
+ ['sys','Battery & Network','🔋','System'],['dev','Device & About','ℹ️','System'],['log','Event Log','📜','System'],['set','Settings & Log','⚙️','System']
 ];
 (function(){
- let h = '<div class="brand">Sensor Lab PRO<small>every phone sensor in one place</small></div>', g = '';
+ let h = '<div class="brand">KENZII<small>Phone Sensors Monitoring System</small><em>Built by Mckenzie Genzie<br>2nd Yr Electrical Engineering<br>Papua New Guinea University of Technology · 2026</em></div>', g = '';
  PAGES.forEach(p => {
   if(p[3] !== g){ g = p[3]; h += `<div class="grp">${g}</div>`; }
   h += `<button class="nav" data-p="${p[0]}"><span>${p[2]}</span>${p[1]}<span class="dot" id="dot-${p[0]}"></span></button>`;
@@ -414,7 +435,7 @@ function show(id){
  PAGE = id;
  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
  document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.p === id));
- $('title').textContent = PAGES.find(p => p[0] === id)[1];
+ $('title').textContent = id === 'ov' ? 'KENZII' : PAGES.find(p => p[0] === id)[1];
  closeD(); scrollTo(0, 0);
  document.body.classList.toggle('lit', L.on && id === 'bulb');
  if(id === 'log') logDirty = true;
@@ -1041,10 +1062,12 @@ function drawPhone(now){
   c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.stroke();
   // logo + text
   c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 5; circ(c, 0, 40, 24); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.28)'; c.font = '600 15px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('SENSOR LAB', 0, 250);
-  c.fillStyle = 'rgba(255,255,255,.16)'; c.font = '10px system-ui,sans-serif';
-  c.fillText('Designed in the browser', 0, 272);
+  c.fillStyle = 'rgba(255,255,255,.34)'; c.font = '900 30px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('KENZII', 0, 222);
+  c.fillStyle = 'rgba(255,255,255,.22)'; c.font = '600 10px system-ui,sans-serif';
+  c.fillText('PHONE SENSORS MONITORING SYSTEM', 0, 248);
+  c.fillStyle = 'rgba(255,255,255,.16)'; c.font = '9px system-ui,sans-serif';
+  c.fillText('Built by Mckenzie Genzie · PNG UoT · 2026', 0, 268);
   sheen(c, nb[0] * 260, .16);
   c.restore();
   poly(OUT0, -HD); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1.5; c.stroke();
@@ -1108,9 +1131,11 @@ function screenUI(c, now){
  c.fillStyle = 'rgba(90,120,255,.55)'; circ(c, 28, -269, 2.5); c.fill();
  // date + clock
  c.textAlign = 'center';
- c.fillStyle = 'rgba(255,255,255,.72)'; c.font = '600 20px system-ui,sans-serif';
- c.fillText(dt.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}), 0, -198);
- c.fillStyle = '#fff'; c.font = '300 96px system-ui,sans-serif';
+ c.fillStyle = `hsl(${hue},100%,68%)`; c.font = '900 17px system-ui,sans-serif';
+ c.fillText('KENZII', 0, -226);
+ c.fillStyle = 'rgba(255,255,255,.72)'; c.font = '600 18px system-ui,sans-serif';
+ c.fillText(dt.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}), 0, -200);
+ c.fillStyle = '#fff'; c.font = '300 92px system-ui,sans-serif';
  c.fillText(hh + ':' + mm, 0, -130);
  // compass card
  rr(c, -124, -64, 248, 130, 28); c.fillStyle = 'rgba(255,255,255,.11)'; c.fill();
@@ -1390,7 +1415,7 @@ async function start(auto){
   S.started = true;
   $('start').textContent = '● Live'; $('start').disabled = true;
   $('hint').textContent = 'Sensors are live. Open ☰ for each page, or tap a tile.';
-  log('sys', 'Sensors started');
+  log('sys', 'KENZII sensors started');
   if(!window.isSecureContext) toast('Not a secure context: some sensors need HTTPS or localhost');
  }catch(err){ toast('Sensor error: ' + err.message); }
 }
@@ -1485,12 +1510,12 @@ $('recBtn').onclick = () => {
  $('recBtn').textContent = REC.on ? 'Stop' : 'Start';
  $('recS').textContent = REC.on ? 'recording ●' : 'stopped';
 };
-const csv = () => HDR + '\n' + REC.rows.join('\n');
+const csv = () => '# KENZII Phone Sensors Monitoring System - Built by Mckenzie Genzie, PNG University of Technology, 2026\n' + HDR + '\n' + REC.rows.join('\n');
 $('recDl').onclick = () => {
  if(!REC.rows.length) return toast('Nothing recorded');
  const a = document.createElement('a');
  a.href = URL.createObjectURL(new Blob([csv()], {type: 'text/csv'}));
- a.download = 'sensors.csv';
+ a.download = 'kenzii-sensors.csv';
  document.body.appendChild(a); a.click(); a.remove();
 };
 $('recCp').onclick = async () => {
