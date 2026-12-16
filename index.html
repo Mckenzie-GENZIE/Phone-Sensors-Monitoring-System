@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05070c">
-<title>Sensor Lab ESP32 PRO</title>
+<title>Sensor Lab PRO</title>
 <style>
 :root{--h:42;--ac:hsl(var(--h),100%,60%);--acd:hsl(var(--h),55%,16%);--line:#1f2740;--dim:#8892aa;--x:#ff5c6c;--y:#4ade80;--z:#4aa8ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,9 +18,6 @@ button:disabled{opacity:.6}
 .top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:rgba(7,9,15,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top h1{flex:1;margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:40px;height:40px;padding:0;font-size:19px;background:#1a2133;color:#e8ecf6}
-#pill{display:flex;align-items:center;gap:6px;font-size:11px;padding:7px 10px;border-radius:99px;background:#121828;border:1px solid var(--line);color:#e8ecf6;font-weight:600}
-#pill i{width:8px;height:8px;border-radius:50%;background:#ff5c6c}
-#pill.ok i{background:#4ade80;box-shadow:0 0 8px #4ade80}
 main{padding:calc(64px + env(safe-area-inset-top)) 10px 40px;max-width:900px;margin:auto}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s;z-index:40}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -58,7 +55,6 @@ canvas.clr{background:none}
 .ctl{display:flex;flex-direction:column;gap:5px;font-size:13px;margin-top:12px}
 input[type=range]{width:100%;accent-color:var(--ac)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac)}
-input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#252d44;color:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
 select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
 .tile{background:rgba(16,21,34,.86);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:#e8ecf6;font-weight:500;position:relative}
@@ -78,7 +74,7 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 .lg span{color:var(--dim)}
 .lg.fall b{color:#ff7b8a}
 .lg.light b{color:var(--ac)}
-.lg.esp b{color:#4aa8ff}
+.lg.sys b{color:#4aa8ff}
 #logList{max-height:420px;overflow-y:auto;-webkit-user-select:text;user-select:text}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#202842;border:1px solid #38426a;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -88,7 +84,6 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 <header class="top">
  <button class="ib" id="menu">☰</button>
  <h1 id="title">Overview</h1>
- <button id="pill" data-p="esp"><i></i><span id="pt">ESP off</span></button>
  <button id="start">Start</button>
 </header>
 <div id="scrim"></div>
@@ -98,7 +93,7 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 
 <section class="page on" id="p-ov">
  <div class="card" style="margin-bottom:10px">
-  <h2>🛰️ Sensor Lab ESP32 PRO</h2>
+  <h2>🛰️ Sensor Lab PRO</h2>
   <p class="note" id="hint">Tap <b>Start</b>, allow permissions, then open any sensor from ☰. Tap a tile to open it.</p>
  </div>
  <div class="tiles" id="tiles"></div>
@@ -106,7 +101,7 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 
 <section class="page" id="p-bulb"><div class="grid">
  <div class="card hero">
-  <h2>💡 Motion light <span class="tag" id="st-bulb">ESP off</span></h2>
+  <h2>💡 Motion light <span class="tag" id="st-bulb">OFF</span></h2>
   <canvas id="bulb" class="clr" style="height:380px"></canvas>
   <div class="big" id="lt">Light OFF</div>
   <div class="row" style="justify-content:center"><button class="s" id="test">Toggle</button></div>
@@ -137,22 +132,6 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
  </div>
 </div></section>
 
-<section class="page" id="p-esp"><div class="grid">
- <div class="card">
-  <h2>🔌 ESP32 link <span class="tag" id="st-esp">off</span></h2>
-  <input type="text" id="ip" placeholder="ESP32 IP e.g. 192.168.43.120" inputmode="decimal" autocomplete="off">
-  <div class="row"><button id="con">Connect</button><input type="checkbox" id="auto" checked><label for="auto">Auto-reconnect</label></div>
-  <div class="kv"><span>Status</span><b id="eS">Not connected</b><span>Signal</span><b id="eR">--</b><span>Pins</span><b id="eP">--</b><span>Latency</span><b id="eL">--</b><span>Sent</span><b id="eN">0</b><span>Tilt sent</span><b id="eT">0</b></div>
-  <p class="note" style="margin-top:10px">Uses <code>/set?on=1|0&amp;b=0-100&amp;pat=name</code>, <code>/tilt?x=&amp;y=</code> and <code>/state</code>. Page must be plain http or a local file.</p>
- </div>
- <div class="card">
-  <h2>🎛️ Manual control</h2>
-  <div class="row"><button id="eOn">Relay ON</button><button class="s" id="eOff">Relay OFF</button></div>
-  <div class="row"><input type="checkbox" id="tiltS"><label for="tiltS">Stream tilt to ESP32 (10 Hz)</label></div>
-  <p class="note" style="margin-top:8px">Tilt streaming lets the ESP32 drive a servo or motor from the phone angle.</p>
- </div>
-</div></section>
-
 <section class="page" id="p-cmp"><div class="grid"><div class="card">
  <h2>🧭 Compass <span class="tag" id="st-cmp">idle</span></h2>
  <canvas id="cmpC" class="sq clr"></canvas>
@@ -162,9 +141,15 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 </div></div></section>
 
 <section class="page" id="p-ph"><div class="grid"><div class="card">
- <h2>📱 3D Phone <span class="tag" id="st-ph">idle</span></h2>
- <canvas id="phC" class="clr" style="height:380px;background:radial-gradient(circle at 50% 40%,#1a2238,#07090f 70%)"></canvas>
+ <h2>📱 3D Phone <span class="tag" id="st-ph">spin</span></h2>
+ <canvas id="phC" class="clr" style="height:460px;touch-action:none;background:radial-gradient(circle at 50% 38%,#1c2540,#07090f 72%)"></canvas>
+ <div class="row"><button id="phSpin">Spin &amp; drag</button><button class="s" id="phLive">Live sensors</button></div>
+ <div class="row">Finish
+  <select id="phFin"><option value="titanium">Titanium</option><option value="blue">Deep blue</option><option value="black">Space black</option><option value="gold">Gold</option></select>
+  <input type="checkbox" id="phAx"><label for="phAx">Axes</label>
+ </div>
  <div class="kv"><span>Alpha (Z)</span><b id="oa">--</b><span>Beta (X)</span><b id="ob">--</b><span>Gamma (Y)</span><b id="og">--</b></div>
+ <p class="note" style="margin-top:8px">Spin mode: drag to rotate. Live mode: the model follows your real phone orientation.</p>
  <div class="row"><button class="s" id="yaw">Calibrate yaw</button></div>
 </div></div></section>
 
@@ -221,7 +206,7 @@ select{background:#252d44;color:#fff;border:0;padding:8px;border-radius:9px;font
 
 <section class="page" id="p-log"><div class="grid"><div class="card">
  <h2>📜 Event log <span class="tag" id="logN">0</span></h2>
- <p class="note">Light switches, movements, falls, ESP32 link changes.</p>
+ <p class="note">Light switches, movements, falls, sensor start.</p>
  <div id="logList"></div>
  <div class="row"><button class="s" id="logClr">Clear</button><button class="s" id="logCp">Copy</button></div>
 </div></div></section>
@@ -407,7 +392,7 @@ function feed(id, v){
 
 /* ================= nav + tiles ================= */
 const PAGES = [
- ['ov','Overview','🏠','Dashboard'],['bulb','Motion Light','💡','Playground'],['esp','ESP32 Link','🔌','Playground'],
+ ['ov','Overview','🏠','Dashboard'],['bulb','Motion Light','💡','Playground'],
  ['acc','Accelerometer','⚡','Motion'],['grav','Gravity & Level','🌍','Motion'],['gyr','Gyroscope','🌀','Motion'],
  ['ori','Orientation','📐','Motion'],['vib','Vibration','📳','Motion'],['ph','3D Phone','📱','Motion'],
  ['mag','Magnetometer','🧲','Environment'],['cmp','Compass','🧭','Environment'],['lux','Light sensor','☀️','Environment'],['mic','Microphone','🎤','Environment'],
@@ -415,14 +400,14 @@ const PAGES = [
  ['sys','Battery & Network','🔋','System'],['dev','Device & Support','ℹ️','System'],['log','Event Log','📜','System'],['set','Settings & Log','⚙️','System']
 ];
 (function(){
- let h = '<div class="brand">Sensor Lab ESP32 PRO<small>every phone sensor + ESP32 link</small></div>', g = '';
+ let h = '<div class="brand">Sensor Lab PRO<small>every phone sensor in one place</small></div>', g = '';
  PAGES.forEach(p => {
   if(p[3] !== g){ g = p[3]; h += `<div class="grp">${g}</div>`; }
   h += `<button class="nav" data-p="${p[0]}"><span>${p[2]}</span>${p[1]}<span class="dot" id="dot-${p[0]}"></span></button>`;
  });
  $('drawer').innerHTML = h;
- const T = [...DEFS.map(d => [d.id, d.ic + ' ' + d.t]), ['cmp','🧭 Compass'], ['gps','📍 GPS speed'], ['mic','🎤 Sound'],
-  ['act','👟 Steps'], ['sys','🔋 Battery'], ['bulb','💡 Light'], ['esp','🔌 ESP32']];
+ const T = [...DEFS.map(d => [d.id, d.ic + ' ' + d.t]), ['cmp','🧭 Compass'], ['ph','📱 3D Phone'], ['gps','📍 GPS speed'], ['mic','🎤 Sound'],
+  ['act','👟 Steps'], ['sys','🔋 Battery'], ['bulb','💡 Light']];
  $('tiles').innerHTML = T.map(t => `<button class="tile" data-p="${t[0]}"><i id="ti-${t[0]}"></i><b class="n">${t[1]}</b><b class="v" id="tv-${t[0]}">--</b></button>`).join('');
 })();
 function show(id){
@@ -488,78 +473,6 @@ function siren(){
  for(let i = 0; i < 6; i++) tone(i % 2 ? 900 : 1400, t + i * .25, .24, 'square', .25);
 }
 
-/* ================= ESP32 ================= */
-const ESP = {
- ip: '', ok: false, want: false, busy: false, pend: false, sent: 0, tilts: 0, tl: 0,
- base(){ return 'http://' + this.ip; },
- send(on){ this.want = on; if(this.ip) this.push(); },
- push(){
-  if(this.busy){ this.pend = true; return; }
-  this.busy = true;
-  const on = this.want;
-  this.sent++; $('eN').textContent = this.sent;
-  const url = this.base() + '/set?on=' + (on ? 1 : 0) + '&b=' + $('bri').value + '&pat=' + $('pat').value + '&t=' + Date.now();
-  fetch(url, {mode: 'no-cors', cache: 'no-store', keepalive: true}).catch(() => {}).finally(() => {
-   this.busy = false;
-   if(this.pend || this.want !== on){ this.pend = false; this.push(); }
-  });
- },
- tiltTick(now){
-  if(!$('tiltS').checked || !this.ip || !this.ok || now - this.tl < 100) return;
-  this.tl = now;
-  const gx = S.g[0], gy = S.g[1], gz = S.g[2];
-  const roll = Math.atan2(-gx, gz) / RD, pitch = Math.atan2(gy, Math.hypot(gx, gz)) / RD;
-  this.tilts++; $('eT').textContent = this.tilts;
-  fetch(this.base() + '/tilt?x=' + roll.toFixed(1) + '&y=' + pitch.toFixed(1), {mode: 'no-cors', cache: 'no-store'}).catch(() => {});
- },
- pill(ok, t){
-  $('pill').className = ok ? 'ok' : '';
-  $('pt').textContent = t;
-  setTag('st-esp', ok, ok ? 'live' : 'offline');
-  setTag('st-bulb', ok, t);
- },
- async ping(){
-  if(!this.ip) return;
-  const c = new AbortController(), t0 = performance.now(), to = setTimeout(() => c.abort(), 2500);
-  try{
-   const r = await fetch(this.base() + '/state?t=' + Date.now(), {cache: 'no-store', signal: c.signal}), j = await r.json();
-   clearTimeout(to);
-   if(!this.ok){ toast('ESP32 connected'); log('esp', 'ESP32 connected ' + this.ip); }
-   this.ok = true;
-   $('eS').textContent = 'Connected: ' + this.ip;
-   $('eR').textContent = j.rssi + ' dBm';
-   $('eP').textContent = j.pins + (j.on ? ' HIGH' : ' LOW');
-   $('eL').textContent = Math.round(performance.now() - t0) + ' ms';
-   this.pill(true, 'ESP ' + j.rssi + ' dBm');
-   if(!!j.on !== this.want) this.push();
-  }catch(e){
-   clearTimeout(to);
-   if(this.ok) log('esp', 'ESP32 connection lost');
-   this.ok = false;
-   $('eS').textContent = 'Offline, retrying...';
-   $('eR').textContent = $('eP').textContent = $('eL').textContent = '--';
-   this.pill(false, 'ESP off');
-  }
- },
- connect(){
-  this.ip = $('ip').value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-  $('ip').value = this.ip;
-  if(!this.ip){ $('eS').textContent = 'Type the ESP32 IP'; return; }
-  store.set('ip', this.ip);
-  $('eS').textContent = 'Connecting...';
-  this.ping();
- }
-};
-ESP.ip = store.get('ip', '') || (function(){ try{ return localStorage.getItem('espip') || ''; }catch(_){ return ''; } })();
-$('ip').value = ESP.ip;
-$('con').onclick = () => ESP.connect();
-$('eOn').onclick = () => { au(); force(true); };
-$('eOff').onclick = () => { au(); force(false); };
-setInterval(() => { if(ESP.ip && (ESP.ok || $('auto').checked)) ESP.ping(); }, 3000);
-setInterval(() => { if(ESP.want && ESP.ip) ESP.push(); }, 2000);
-addEventListener('pagehide', () => { ESP.want = false; if(ESP.ip) ESP.push(); });
-if(ESP.ip) setTimeout(() => ESP.connect(), 0);
-
 /* ================= motion light ================= */
 const L = {on: false, g: 0, cnt: 0, peak: 0, above: false, still: null, autoOff: null, lastTog: 0,
  th: 0, w: 0, fx: 0, fxs: 0, ang: 0, parts: [], flick: 0, tune: null, vq: [],
@@ -605,7 +518,6 @@ function setLight(v, touch){
  const tmo = +$('tmo').value;
  if(v && $('mode').value === 'toggle' && tmo > 0) L.autoOff = setTimeout(() => setLight(false), tmo * 1000);
  sfx(v);
- ESP.send(v);
  log('light', v ? 'Light ON' : 'Light OFF');
  if(touch && $('hap').checked && navigator.vibrate) navigator.vibrate(v ? [18, 30, 12] : 12);
 }
@@ -627,7 +539,6 @@ function movement(){
   setLight(!L.on);
  }
 }
-function force(v){ clearTimeout(L.still); setLight(v, true); }
 function manual(){ clearTimeout(L.still); setLight(!L.on, true); }
 
 function trigger(a, g, now){
@@ -657,7 +568,7 @@ function trigger(a, g, now){
  }else L.above = false;
 }
 $('th').oninput = () => $('thV').textContent = f(+$('th').value);
-$('bri').oninput = () => { $('briV').textContent = $('bri').value; if(L.on) ESP.send(true); };
+$('bri').oninput = () => { $('briV').textContent = $('bri').value; };
 $('hold').oninput = () => $('holdV').textContent = f(+$('hold').value, 1);
 $('tmo').oninput = () => $('tmoV').textContent = +$('tmo').value ? $('tmo').value + ' s' : 'off';
 $('mode').onchange = () => { clearTimeout(L.still); clearTimeout(L.autoOff); setLight(false); };
@@ -930,9 +841,26 @@ function drawHorizon(){
  c.beginPath(); c.moveTo(cx - R * .5, cy); c.lineTo(cx - R * .12, cy); c.lineTo(cx, cy + R * .08); c.lineTo(cx + R * .12, cy); c.lineTo(cx + R * .5, cy); c.stroke();
 }
 
-/* ================= pseudo-3D phone ================= */
-const BOX = [[-.38,-.79,-.05],[.38,-.79,-.05],[.38,.79,-.05],[-.38,.79,-.05],[-.38,-.79,.05],[.38,-.79,.05],[.38,.79,.05],[-.38,.79,.05]];
-const FACES = [[4,5,6,7,1],[3,2,1,0,0],[0,1,5,4,0],[2,3,7,6,0],[1,2,6,5,0],[3,0,4,7,0]];
+/* ================= realistic 3D phone ================= */
+const PH = {mode: 'spin', dx: 0, dy: 0, drag: false, lx: 0, ly: 0, el: .5, pa: 0, pb: 0, pg: 0, t: 0};
+const FIN = {
+ titanium: {f: [176, 179, 188], b1: '#9096a4', b2: '#4a4f5e'},
+ blue:     {f: [92, 110, 142],  b1: '#44649a', b2: '#141f38'},
+ black:    {f: [74, 76, 84],    b1: '#32343c', b2: '#0b0c10'},
+ gold:     {f: [208, 188, 154], b1: '#d2b280', b2: '#6f5838'}
+};
+const HW = .37, HH = .76, HD = .045, RC = .115;
+function outline(ins){
+ const pts = [], r = RC - ins, cx = HW - ins - r, cy = HH - ins - r, SEG = 8;
+ [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]].forEach(q => {
+  for(let i = 0; i <= SEG; i++){
+   const a = (q[2] + 90 * i / SEG) * RD;
+   pts.push([q[0] * cx + r * Math.cos(a), q[1] * cy + r * Math.sin(a)]);
+  }
+ });
+ return pts;
+}
+const OUT0 = outline(0), OUTB = outline(.008), OUTS = outline(.024);
 const rot = (v, a, b, g) => {
  let [x, y, z] = v, ca = Math.cos(g), sa = Math.sin(g);
  [x, z] = [x * ca + z * sa, -x * sa + z * ca];
@@ -942,48 +870,307 @@ const rot = (v, a, b, g) => {
  [x, y] = [x * ca - y * sa, x * sa + y * ca];
  return [x, y, z];
 };
-let pa = 0, pb = 0, pg = 0;
+const nrm = v => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+const LV = nrm([-.45, -.55, .7]), HV = nrm([LV[0], LV[1] - 1, LV[2]]);
+const rgbk = (col, k, add) => `rgb(${clamp(col[0] * k + 255 * add, 0, 255) | 0},${clamp(col[1] * k + 255 * add, 0, 255) | 0},${clamp(col[2] * k + 255 * add, 0, 255) | 0})`;
+function rr(c, x, y, w, h, r){
+ c.beginPath(); c.moveTo(x + r, y);
+ c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+ c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function circ(c, x, y, r){ c.beginPath(); c.arc(x, y, r, 0, 7); }
+function sheen(c, off, a){
+ const g = c.createLinearGradient(-300 + off, -300, 300 + off, 300);
+ g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.42, 'rgba(255,255,255,0)');
+ g.addColorStop(.5, `rgba(255,255,255,${a})`);
+ g.addColorStop(.58, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+ c.fillStyle = g; c.fillRect(-320, -320, 640, 640);
+}
+function lens(c, x, y, r, sh){
+ let g = c.createLinearGradient(x - r, y - r, x + r, y + r);
+ g.addColorStop(0, '#eef0f6'); g.addColorStop(.5, '#6a6f80'); g.addColorStop(1, '#d4d8e3');
+ c.fillStyle = g; circ(c, x, y, r); c.fill();
+ c.fillStyle = '#050608'; circ(c, x, y, r * .82); c.fill();
+ g = c.createRadialGradient(x - r * .25, y - r * .25, 1, x, y, r * .7);
+ g.addColorStop(0, 'rgba(130,150,255,.6)'); g.addColorStop(.55, 'rgba(48,24,100,.6)'); g.addColorStop(1, '#000');
+ c.fillStyle = g; circ(c, x, y, r * .68); c.fill();
+ c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1.5;
+ c.beginPath(); c.arc(x, y, r * .55, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
+ c.fillStyle = '#0a0a14'; circ(c, x, y, r * .26); c.fill();
+ c.strokeStyle = 'rgba(160,170,255,.4)'; c.lineWidth = 1; c.stroke();
+ c.fillStyle = 'rgba(255,255,255,.75)'; circ(c, x - r * .34 + sh * r * .25, y - r * .4, r * .1); c.fill();
+}
+const BOXF = [];
+[0, 1, 2].forEach(ax => [-1, 1].forEach(s => {
+ const j = (ax + 1) % 3, k = (ax + 2) % 3;
+ const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const p = [0, 0, 0]; p[ax] = s; p[j] = u; p[k] = v; return p; });
+ const n = [0, 0, 0]; n[ax] = s;
+ BOXF.push({n, cs});
+}));
+const PARTS = [];
+(function(){
+ const dk = [14, 15, 19];
+ PARTS.push({p: [HW + .002, .26, 0], hs: [.006, .1, .02], col: 'f', N: [1, 0, 0]});
+ PARTS.push({p: [-HW - .002, .5, 0], hs: [.006, .04, .016], col: 'f', N: [-1, 0, 0]});
+ PARTS.push({p: [-HW - .002, .33, 0], hs: [.006, .075, .018], col: 'f', N: [-1, 0, 0]});
+ PARTS.push({p: [-HW - .002, .13, 0], hs: [.006, .075, .018], col: 'f', N: [-1, 0, 0]});
+ PARTS.push({p: [0, -HH - .0005, 0], hs: [.07, .003, .014], col: dk, N: [0, -1, 0]});
+ for(let i = 0; i < 5; i++){
+  PARTS.push({p: [.12 + i * .03, -HH - .0005, 0], hs: [.006, .003, .006], col: dk, N: [0, -1, 0]});
+  PARTS.push({p: [-.12 - i * .03, -HH - .0005, 0], hs: [.006, .003, .006], col: dk, N: [0, -1, 0]});
+ }
+})();
+
 function drawPhone(now){
  const q = fit($('phC'));
  if(!q) return;
- const {w, h, d, c} = q;
+ const {w, h, c} = q;
+ c.setTransform(1, 0, 0, 1, 0, 0);
  c.clearRect(0, 0, w, h);
+ const t = now / 1000, dt = Math.min((now - (PH.t || now)) / 1000, .05);
+ PH.t = now;
+ const F = FIN[$('phFin').value] || FIN.titanium;
+ const liveOk = now - S.oriT < 1500;
+
  let a, b, g;
- if(now - S.oriT < 1500){ a = (S.ori.a - S.yaw) * RD; b = S.ori.b * RD; g = S.ori.g * RD; }
- else{ const t = now / 1000; a = t * .4; b = Math.sin(t * .8) * .5 - .3; g = Math.sin(t * .6) * .4; }
- pa = lerpAng(pa / RD, a / RD, .25) * RD; pb += (b - pb) * .25; pg += (g - pg) * .25;
- const el = .55, ce = Math.cos(el), se = Math.sin(el), sc = Math.min(w, h) * .3;
- const P = BOX.map(v => {
-  const r = rot(v, pa, pb, pg), dep = r[1] * ce - r[2] * se, k = 1 / (1 + dep * .12);
-  return {x: w / 2 + r[0] * sc * k, y: h / 2 - (r[2] * ce + r[1] * se) * sc * k, z: dep, r};
- });
- c.strokeStyle = '#1c2538'; c.lineWidth = d;
- for(let i = -3; i <= 3; i++){ c.beginPath(); c.moveTo(w / 2 + i * sc * .45, h * .88); c.lineTo(w / 2 + i * sc * .6, h); c.stroke(); }
- const fs = FACES.map(F => {
-  const p0 = P[F[0]].r, p1 = P[F[1]].r, p2 = P[F[2]].r;
-  const u = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]], v = [p2[0]-p0[0], p2[1]-p0[1], p2[2]-p0[2]];
-  const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]], m = Math.hypot(...n) || 1;
-  return {F, n: n.map(x => x / m), z: F.slice(0, 4).reduce((s, i) => s + P[i].z, 0) / 4};
- }).sort((p, q2) => q2.z - p.z);
- fs.forEach(o => {
-  const sh = clamp(.55 + .45 * (o.n[0] * .3 + o.n[1] * .5 + o.n[2] * .8), .25, 1);
-  c.beginPath();
-  o.F.slice(0, 4).forEach((i, k) => k ? c.lineTo(P[i].x, P[i].y) : c.moveTo(P[i].x, P[i].y));
-  c.closePath();
-  c.fillStyle = o.F[4] ? `rgb(${20*sh|0},${30*sh|0},${70*sh|0})` : `rgb(${150*sh|0},${156*sh|0},${172*sh|0})`;
-  c.fill(); c.strokeStyle = '#0008'; c.lineWidth = d; c.stroke();
-  if(o.F[4]){
-   c.fillStyle = 'rgba(255,255,255,.85)'; c.font = 'bold ' + 14 * d + 'px sans-serif'; c.textAlign = 'center';
-   c.fillText(f(S.heading == null ? 0 : S.heading, 0) + '°', (P[4].x + P[6].x) / 2, (P[4].y + P[6].y) / 2);
+ if(PH.mode === 'live'){
+  if(liveOk){ a = (S.ori.a - S.yaw) * RD; b = S.ori.b * RD; g = S.ori.g * RD; }
+  else{ a = t * .4; b = Math.sin(t * .8) * .5 - .3; g = Math.sin(t * .6) * .4; }
+ }else{
+  if(!PH.drag) PH.dx += dt * .7;
+  a = PH.dx; b = Math.PI / 2 - .12 + PH.dy; g = 0;
+ }
+ const adeg = ((a / RD) % 360 + 360) % 360;
+ PH.pa = lerpAng(PH.pa, adeg, .25);
+ PH.pb += (b - PH.pb) * .25; PH.pg += (g - PH.pg) * .25;
+ PH.el += ((PH.mode === 'live' ? .55 : .22) - PH.el) * .08;
+ const pa = PH.pa * RD, pb = PH.pb, pg = PH.pg;
+ const ce = Math.cos(PH.el), se = Math.sin(PH.el), sc = Math.min(w, h) * .3, cx = w / 2, cy = h * .46;
+
+ const tv = v => {
+  const r = rot(v, pa, pb, pg), dep = r[1] * ce - r[2] * se, up = r[2] * ce + r[1] * se, k = 1 / (1 + dep * .1);
+  return {x: cx + r[0] * sc * k, y: cy - up * sc * k, z: dep};
+ };
+ const nv = n => { const r = rot(n, pa, pb, pg); return [r[0], r[1] * ce - r[2] * se, r[2] * ce + r[1] * se]; };
+ const shade = n => {
+  const dif = Math.max(0, n[0] * LV[0] + n[1] * LV[1] + n[2] * LV[2]);
+  const hn = n[0] * HV[0] + n[1] * HV[1] + n[2] * HV[2];
+  return {dif, spec: Math.pow(Math.max(0, hn), 40)};
+ };
+ const poly = (O, z) => { c.beginPath(); O.forEach((p, i) => { const P = tv([p[0], p[1], z]); i ? c.lineTo(P.x, P.y) : c.moveTo(P.x, P.y); }); c.closePath(); };
+ const plane = (z, flip) => {
+  const o = tv([0, 0, z]), ux = tv([flip ? -.0025 : .0025, 0, z]), uy = tv([0, -.0025, z]);
+  c.setTransform(ux.x - o.x, ux.y - o.y, uy.x - o.x, uy.y - o.y, o.x, o.y);
+ };
+ const box = P => {
+  const col = P.col === 'f' ? F.f : P.col;
+  BOXF.forEach(B => {
+   const nn = nv(B.n);
+   if(nn[1] >= 0) return;
+   const sh = shade(nn), k = .3 + .8 * sh.dif;
+   c.beginPath();
+   B.cs.forEach((qq, i) => {
+    const V = tv([P.p[0] + qq[0] * P.hs[0], P.p[1] + qq[1] * P.hs[1], P.p[2] + qq[2] * P.hs[2]]);
+    i ? c.lineTo(V.x, V.y) : c.moveTo(V.x, V.y);
+   });
+   c.closePath();
+   c.fillStyle = rgbk(col, k, sh.spec * .5); c.fill();
+  });
+ };
+
+ // ground shadow
+ c.save();
+ c.translate(cx, cy + sc * .96); c.scale(1, .16);
+ const sg = c.createRadialGradient(0, 0, 2, 0, 0, sc * .85);
+ sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+ c.fillStyle = sg; circ(c, 0, 0, sc * .85); c.fill();
+ c.restore();
+
+ // buttons on hidden sides first
+ PARTS.forEach(P => { if(nv(P.N)[1] >= 0) box(P); });
+
+ // metal frame sides
+ c.lineJoin = 'round';
+ const n = OUT0.length;
+ for(let i = 0; i < n; i++){
+  const p0 = OUT0[i], p1 = OUT0[(i + 1) % n], ex = p1[0] - p0[0], ey = p1[1] - p0[1], l = Math.hypot(ex, ey) || 1;
+  const nn = nv([ey / l, -ex / l, 0]);
+  if(nn[1] >= -.001) continue;
+  const sh = shade(nn), k = .28 + .85 * sh.dif;
+  const A = tv([p0[0], p0[1], HD]), B = tv([p1[0], p1[1], HD]), C = tv([p1[0], p1[1], -HD]), D = tv([p0[0], p0[1], -HD]);
+  const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+  const f0 = tv([mx, my, HD]), f1 = tv([mx, my, -HD]);
+  let fillS;
+  if(Math.hypot(f0.x - f1.x, f0.y - f1.y) < .5) fillS = rgbk(F.f, k, sh.spec);
+  else{
+   fillS = c.createLinearGradient(f0.x, f0.y, f1.x, f1.y);
+   fillS.addColorStop(0, rgbk(F.f, k * 1.12, sh.spec * .9));
+   fillS.addColorStop(.5, rgbk(F.f, k, sh.spec));
+   fillS.addColorStop(1, rgbk(F.f, k * .62, 0));
   }
- });
- [[1,0,0,'#ff5c6c'],[0,1,0,'#4ade80'],[0,0,1,'#4aa8ff']].forEach(ax => {
-  const r = rot(ax.slice(0, 3).map(x => x * .9), pa, pb, pg);
-  c.strokeStyle = ax[3]; c.lineWidth = 3 * d;
-  c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + r[0] * sc, h / 2 - (r[2] * ce + r[1] * se) * sc); c.stroke();
- });
+  c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.lineTo(C.x, C.y); c.lineTo(D.x, D.y); c.closePath();
+  c.fillStyle = fillS; c.fill(); c.strokeStyle = fillS; c.lineWidth = 1; c.stroke();
+ }
+
+ // back cap
+ const nb = nv([0, 0, -1]);
+ if(nb[1] < 0){
+  const T0 = tv([0, HH, -HD]), T1 = tv([0, -HH, -HD]);
+  const bg = c.createLinearGradient(T0.x, T0.y, T1.x, T1.y);
+  bg.addColorStop(0, F.b1); bg.addColorStop(1, F.b2);
+  poly(OUT0, -HD); c.fillStyle = bg; c.fill();
+  c.save();
+  poly(OUT0, -HD); c.clip();
+  plane(-HD, true);
+  // camera bump
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 18; c.shadowOffsetX = 4; c.shadowOffsetY = 8;
+  const bgm = c.createLinearGradient(-128, -280, 24, -128);
+  bgm.addColorStop(0, F.b1); bgm.addColorStop(1, F.b2);
+  rr(c, -128, -284, 152, 156, 38); c.fillStyle = bgm; c.fill();
+  c.restore();
+  rr(c, -128, -284, 152, 156, 38);
+  c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 3; c.stroke();
+  rr(c, -122, -278, 140, 144, 33);
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 2; c.stroke();
+  const sh = clamp(nb[0] * 2, -1, 1);
+  lens(c, -84, -240, 30, sh); lens(c, -84, -168, 30, sh); lens(c, -12, -204, 30, sh);
+  c.fillStyle = '#fff6d0'; circ(c, -12, -262, 9); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#10121a'; circ(c, -12, -148, 10); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.stroke();
+  // logo + text
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 5; circ(c, 0, 40, 24); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.28)'; c.font = '600 15px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('SENSOR LAB', 0, 250);
+  c.fillStyle = 'rgba(255,255,255,.16)'; c.font = '10px system-ui,sans-serif';
+  c.fillText('Designed in the browser', 0, 272);
+  sheen(c, nb[0] * 260, .16);
+  c.restore();
+  poly(OUT0, -HD); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1.5; c.stroke();
+ }
+
+ // front cap
+ const nf = nv([0, 0, 1]);
+ if(nf[1] < 0){
+  poly(OUT0, HD); c.fillStyle = rgbk(F.f, .55, 0); c.fill();
+  poly(OUTB, HD + .0003); c.fillStyle = '#050507'; c.fill();
+  const T0 = tv([0, HH, HD]), T1 = tv([0, -HH, HD]);
+  poly(OUTS, HD + .0006);
+  const wp = c.createLinearGradient(T0.x, T0.y, T1.x, T1.y);
+  wp.addColorStop(0, '#10162e'); wp.addColorStop(1, '#3a1d4a');
+  c.fillStyle = wp; c.fill();
+  c.save();
+  poly(OUTS, HD + .0006); c.clip();
+  plane(HD + .0006, false);
+  screenUI(c, now);
+  sheen(c, nf[0] * 260, .15);
+  c.restore();
+  poly(OUT0, HD); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.3; c.stroke();
+ }
+
+ // buttons and ports on visible sides
+ PARTS.forEach(P => { if(nv(P.N)[1] < 0) box(P); });
+
+ // axes
+ if($('phAx').checked){
+  [[1, 0, 0, '#ff5c6c', 'X'], [0, 1, 0, '#4ade80', 'Y'], [0, 0, 1, '#4aa8ff', 'Z']].forEach(ax => {
+   const o = tv([0, 0, 0]), e = tv([ax[0] * .95, ax[1] * 1.15, ax[2] * .5]);
+   c.strokeStyle = ax[3]; c.lineWidth = 3; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(e.x, e.y); c.stroke();
+   c.fillStyle = ax[3]; c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; c.fillText(ax[4], e.x, e.y - 8);
+  });
+ }
+ c.setTransform(1, 0, 0, 1, 0, 0);
 }
+
+function screenUI(c, now){
+ const dt = new Date(), hh = String(dt.getHours()).padStart(2, '0'), mm = String(dt.getMinutes()).padStart(2, '0');
+ const hue = S.hue, hd = S.heading == null ? 0 : S.heading;
+ c.textBaseline = 'middle';
+ // wallpaper
+ let g = c.createLinearGradient(0, -296, 0, 296);
+ g.addColorStop(0, '#10162e'); g.addColorStop(.55, '#241a45'); g.addColorStop(1, '#3a1d4a');
+ c.fillStyle = g; c.fillRect(-142, -298, 284, 596);
+ g = c.createRadialGradient(60, -40, 4, 60, -40, 280);
+ g.addColorStop(0, `hsla(${hue},100%,60%,.38)`); g.addColorStop(1, `hsla(${hue},100%,60%,0)`);
+ c.fillStyle = g; c.fillRect(-142, -298, 284, 596);
+ // status bar
+ c.fillStyle = '#fff'; c.font = 'bold 22px system-ui,sans-serif'; c.textAlign = 'left';
+ c.fillText(hh + ':' + mm, -112, -266);
+ for(let i = 0; i < 4; i++){ rr(c, 62 + i * 9, -258 - (5 + i * 3.5), 6, 5 + i * 3.5, 2); c.fill(); }
+ const lev = BAT ? BAT.level : .82;
+ rr(c, 102, -276, 32, 17, 5); c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 2; c.stroke();
+ rr(c, 105, -273, Math.max(3, 26 * lev), 11, 3); c.fillStyle = lev < .2 ? '#ff5c6c' : '#fff'; c.fill();
+ c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(135, -270, 3, 6);
+ // dynamic island
+ rr(c, -44, -282, 88, 26, 13); c.fillStyle = '#000'; c.fill();
+ c.fillStyle = '#0c1020'; circ(c, 28, -269, 6); c.fill();
+ c.fillStyle = 'rgba(90,120,255,.55)'; circ(c, 28, -269, 2.5); c.fill();
+ // date + clock
+ c.textAlign = 'center';
+ c.fillStyle = 'rgba(255,255,255,.72)'; c.font = '600 20px system-ui,sans-serif';
+ c.fillText(dt.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}), 0, -198);
+ c.fillStyle = '#fff'; c.font = '300 96px system-ui,sans-serif';
+ c.fillText(hh + ':' + mm, 0, -130);
+ // compass card
+ rr(c, -124, -64, 248, 130, 28); c.fillStyle = 'rgba(255,255,255,.11)'; c.fill();
+ c.textAlign = 'left'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'bold 14px system-ui,sans-serif';
+ c.fillText('COMPASS', -104, -40);
+ c.fillStyle = '#fff'; c.font = 'bold 54px system-ui,sans-serif';
+ c.fillText(f(hd, 0) + '°', -104, 8);
+ c.fillStyle = `hsl(${hue},100%,65%)`; c.font = '600 22px system-ui,sans-serif';
+ c.fillText(S.heading == null ? '--' : DIR[Math.round(hd / 22.5) % 16], -104, 44);
+ c.save(); c.translate(66, 2); c.rotate(-hd * RD);
+ c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 3; circ(c, 0, 0, 44); c.stroke();
+ c.fillStyle = '#ff5c6c'; c.beginPath(); c.moveTo(0, -36); c.lineTo(8, 0); c.lineTo(-8, 0); c.fill();
+ c.fillStyle = '#9aa2b8'; c.beginPath(); c.moveTo(0, 36); c.lineTo(8, 0); c.lineTo(-8, 0); c.fill();
+ c.restore();
+ // steps + accel cards
+ rr(c, -124, 80, 120, 98, 24); c.fillStyle = 'rgba(255,255,255,.11)'; c.fill();
+ rr(c, 4, 80, 120, 98, 24); c.fill();
+ c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'bold 13px system-ui,sans-serif'; c.textAlign = 'left';
+ c.fillText('STEPS', -106, 102); c.fillText('ACCEL', 22, 102);
+ c.fillStyle = '#fff'; c.font = 'bold 36px system-ui,sans-serif';
+ c.fillText(String(A.steps), -106, 138); c.fillText(f(S.acc, 1), 22, 138);
+ c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 14px system-ui,sans-serif';
+ c.fillText(A.state, -106, 162); c.fillText('m/s²', 22, 162);
+ // motion sparkline card
+ rr(c, -124, 192, 248, 74, 24); c.fillStyle = 'rgba(255,255,255,.11)'; c.fill();
+ c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'bold 13px system-ui,sans-serif';
+ c.fillText('MOTION', -106, 212);
+ const sl = L.buf.slice(-70); let mx = 1; sl.forEach(v => { if(v > mx) mx = v; });
+ c.beginPath();
+ sl.forEach((v, i) => { const x = -104 + i / 69 * 208, y = 254 - v / mx * 30; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+ c.strokeStyle = `hsl(${hue},100%,65%)`; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
+ // home indicator
+ rr(c, -50, 278, 100, 6, 3); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+}
+
 $('yaw').onclick = () => { S.yaw = S.ori.a; toast('Yaw calibrated'); };
+function setPhMode(m){
+ PH.mode = m; store.set('ph_mode', m);
+ $('phSpin').className = m === 'spin' ? '' : 's';
+ $('phLive').className = m === 'live' ? '' : 's';
+}
+$('phSpin').onclick = () => setPhMode('spin');
+$('phLive').onclick = () => { setPhMode('live'); if(!S.started) toast('Press Start for live sensors'); };
+(function(){
+ const cv = $('phC');
+ cv.addEventListener('pointerdown', e => {
+  if(PH.mode !== 'spin') return;
+  PH.drag = true; PH.lx = e.clientX; PH.ly = e.clientY;
+  try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+ });
+ cv.addEventListener('pointermove', e => {
+  if(!PH.drag) return;
+  PH.dx += (e.clientX - PH.lx) * .012;
+  PH.dy = clamp(PH.dy + (e.clientY - PH.ly) * .008, -.9, .9);
+  PH.lx = e.clientX; PH.ly = e.clientY;
+ });
+ const up = () => { PH.drag = false; };
+ cv.addEventListener('pointerup', up);
+ cv.addEventListener('pointercancel', up);
+})();
 
 /* ================= microphone ================= */
 const M = {st: null, an: null, td: null, fd: null, db: -100, pk: -100, fr: 0, base: .02, g: new Graph($('micG'), ['#4ade80'], {pos: 1, fix: 100})};
@@ -1203,7 +1390,7 @@ async function start(auto){
   S.started = true;
   $('start').textContent = '● Live'; $('start').disabled = true;
   $('hint').textContent = 'Sensors are live. Open ☰ for each page, or tap a tile.';
-  log('esp', 'Sensors started');
+  log('sys', 'Sensors started');
   if(!window.isSecureContext) toast('Not a secure context: some sensors need HTTPS or localhost');
  }catch(err){ toast('Sensor error: ' + err.message); }
 }
@@ -1312,7 +1499,7 @@ $('recCp').onclick = async () => {
 };
 
 /* ================= saved preferences ================= */
-const PERSIST = ['th','bri','hold','tmo','mode','src','pat','tap','hap','snd','dark','sm','ah','auto','fall','tiltS'];
+const PERSIST = ['th','bri','hold','tmo','mode','src','pat','tap','hap','snd','dark','sm','ah','fall','phFin','phAx'];
 function loadPrefs(){
  PERSIST.forEach(id => {
   const e = $(id), v = store.get('p_' + id, null);
@@ -1344,7 +1531,6 @@ function live(id, now){
   case 'act': return now - SN.grav.last < 1500;
   case 'sys': return !!BAT;
   case 'bulb': return L.on;
-  case 'esp': return ESP.ok;
   default: return false;
  }
 }
@@ -1373,18 +1559,19 @@ function updateUI(now){
   const r = SN.vib.mag;
   $('vibLv').textContent = r < .05 ? 'Still' : r < .3 ? 'Light' : r < 1 ? 'Moderate' : r < 3 ? 'Strong' : 'Violent';
  }
+ if(p === 'bulb') setTag('st-bulb', L.on ? true : null, L.on ? 'ON' : 'OFF');
  if(p === 'ov'){
   DEFS.forEach(d => {
    const s = SN[d.id];
    $('tv-' + d.id).textContent = !s.val ? '--' : d.id === 'ori' ? s.val.map(x => f(x, 0)).join('/') + '°' : f(s.mag, d.d) + ' ' + d.u;
   });
   $('tv-cmp').textContent = S.heading == null ? '--' : f(S.heading, 0) + '° ' + DIR[Math.round(S.heading / 22.5) % 16];
+  $('tv-ph').textContent = PH.mode === 'live' ? 'live' : 'spin';
   $('tv-gps').textContent = GP.last ? f((GP.last.coords.speed || 0) * 3.6, 1) + ' km/h' : '--';
   $('tv-mic').textContent = M.an ? f(M.db, 0) + ' dB' : 'off';
   $('tv-act').textContent = A.steps + ' steps';
   $('tv-sys').textContent = BAT ? Math.round(BAT.level * 100) + '%' + (BAT.charging ? ' ⚡' : '') : '--';
   $('tv-bulb').textContent = L.on ? 'ON' : 'OFF';
-  $('tv-esp').textContent = ESP.ok ? 'online' : 'off';
   PAGES.forEach(pg => { const t = $('ti-' + pg[0]); if(t) t.className = live(pg[0], now) ? 'ok' : ''; });
  }
  if(p === 'cmp'){
@@ -1398,7 +1585,8 @@ function updateUI(now){
  if(p === 'ph'){
   $('oa').textContent = f(S.ori.a, 1) + '°'; $('ob').textContent = f(S.ori.b, 1) + '°'; $('og').textContent = f(S.ori.g, 1) + '°';
   const ok = now - S.oriT < 1500;
-  setTag('st-ph', ok, ok ? 'live' : 'demo');
+  if(PH.mode === 'live') setTag('st-ph', ok, ok ? 'live' : 'demo');
+  else setTag('st-ph', true, 'spin');
  }
  if(p === 'mic'){
   setTag('st-mic', !!M.an, M.an ? 'live' : 'off');
@@ -1463,7 +1651,7 @@ DEFS.forEach(d => {
 let lastUI = 0;
 function loop(now){
  requestAnimationFrame(loop);
- micPoll(now); recTick(now); ESP.tiltTick(now);
+ micPoll(now); recTick(now);
  if(now - lastUI > 66){ lastUI = now; updateUI(now); }
  const fn = DRAW[PAGE];
  if(fn) fn(now);
@@ -1472,6 +1660,7 @@ function loop(now){
 /* ---- boot ---- */
 bindPrefs();
 loadPrefs();
+setPhMode(store.get('ph_mode', 'spin'));
 setHue();
 $('th').dispatchEvent(new Event('input'));
 $('hold').dispatchEvent(new Event('input'));
